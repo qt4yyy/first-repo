@@ -17,6 +17,7 @@ def main():
 
     personen = [name for name in zeilen[0] if name != "Zeit"]
     meldungen = []
+    hinweise = []
 
     for name in personen:
         start, ende = SCHICHTEN[schicht_von[name]]
@@ -45,6 +46,16 @@ def main():
         if chat < 1:
             meldungen.append(f"{z['Zeit']}: niemand im Chat")
 
+    # Empfehlung bei voller Besetzung: kein Urlaub am Tag
+    voll_besetzt = not any(z[p] == "U" for z in zeilen for p in personen)
+    if voll_besetzt:
+        for z in zeilen:
+            if not (minuten("09:00") <= minuten(z["Zeit"]) < minuten("18:00")):
+                continue
+            online = sum("Online" in z[p] for p in personen)
+            if online < 2:
+                hinweise.append(f"{z['Zeit']}: nur {online} online (Empfehlung: 2)")
+
     print()
     if meldungen:
         print("Regelverletzungen:")
@@ -52,6 +63,12 @@ def main():
             print(" -", m)
     else:
         print("Keine Regelverletzungen gefunden.")
+
+    if hinweise:
+        print()
+        print("Hinweise (Empfehlung, keine Pflicht):")
+        for h in hinweise:
+            print(" -", h)
 
 
 main()
