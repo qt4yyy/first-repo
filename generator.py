@@ -20,10 +20,12 @@ def main():
 
     namen = [p["Kuerzel"] for p in personen]
     schicht_von = {p["Kuerzel"]: p["Schicht"] for p in personen}
+    abwesend = {p["Kuerzel"] for p in personen if p["Abwesend"] == "ja"}
+    anwesend = [n for n in namen if n not in abwesend]
 
     # Pausen gestaffelt um die Tagesmitte (Zeitfenster 13:00)
     mitte = 8
-    pause_index = {name: mitte + (i - len(namen) // 2) for i, name in enumerate(namen)}
+    pause_index = {name: mitte + (i - len(anwesend) // 2) for i, name in enumerate(anwesend)}
 
     chats = {name: 0 for name in namen}
     zeilen = []
@@ -33,7 +35,9 @@ def main():
         verfuegbar = []
 
         for name in namen:
-            if not im_dienst(schicht_von[name], zeit):
+            if name in abwesend:
+                zeile[name] = "U"
+            elif not im_dienst(schicht_von[name], zeit):
                 zeile[name] = "Frei"
             elif index == pause_index[name]:
                 zeile[name] = "Pause"

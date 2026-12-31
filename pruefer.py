@@ -20,6 +20,9 @@ def main():
     hinweise = []
 
     for name in personen:
+        if any(z[name] == "U" for z in zeilen):
+            print(f"{name}: abwesend")
+            continue
         start, ende = SCHICHTEN[schicht_von[name]]
         pausen = 0
         arbeitszeit = 0.0
